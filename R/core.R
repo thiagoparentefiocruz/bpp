@@ -147,43 +147,26 @@ plot_assembly_eval <- function(dados, aes_vars = NULL) {
 #' @param dados Dataframe from `read_bacass_summary()`.
 #' @param aes_vars Character vector. Only the first variable is used (for faceting), as colors are fixed.
 #' @export
-plot_filtering <- function(dados, aes_vars = NULL) {
+  plot_filtering <- function(dados, aes_vars = NULL) {
 
-  p <- ggplot2::ggplot(dados) +
-    ggplot2::geom_segment(
-      ggplot2::aes(x = reads_brutas, xend = reads_usadas, y = barcode, yend = barcode),
-      color = "#aeb6bf", linewidth = 1.5
-    ) +
-    ggplot2::geom_point(
-      ggplot2::aes(x = reads_brutas, y = barcode, color = "Raw Reads"),
-      size = 4
-    ) +
-    ggplot2::geom_point(
-      ggplot2::aes(x = reads_usadas, y = barcode, color = "Used Reads"),
-      size = 4
-    ) +
-    ggplot2::scale_color_manual(
-      name = "Read Status",
-      values = c("Raw Reads" = "#e74c3c", "Used Reads" = "#3498db") # Vermelho e Azul padrão
-    ) +
-    ggplot2::labs(
-      title = "Read Filtering Impact",
-      subtitle = "Comparison of total reads before and after QC filtering",
-      x = "Number of Reads",
-      y = "Barcode"
-    ) +
-    ggplot2::theme_minimal() +
-    ggplot2::theme(
-      plot.title = ggplot2::element_text(face = "bold", size = 14),
-      legend.position = "bottom"
-    )
+    p <- ggplot2::ggplot(dados) +
+      ggplot2::geom_segment(ggplot2::aes(y = barcode, yend = barcode, x = reads_brutas, xend = reads_usadas),
+                            color = "grey70", linewidth = 0.5) +
+      ggplot2::geom_point(ggplot2::aes(y = barcode, x = reads_brutas, color = "Raw"), size = 1.5) +
+      ggplot2::geom_point(ggplot2::aes(y = barcode, x = reads_usadas, color = "Processed"), size = 1.5) +
+      ggplot2::scale_color_manual(values = c("Raw" = "#E64B35FF", "Processed" = "#4DBBD5FF"))
 
-  if (!is.null(aes_vars)) {
-    p <- p + ggplot2::facet_wrap(ggplot2::syms(aes_vars), scales = "free_y")
+    if (!is.null(aes_vars) && length(aes_vars) >= 1) {
+      p <- p + ggplot2::facet_wrap(ggplot2::vars(.data[[aes_vars[1]]]), scales = "free_y")
+    }
+
+    p <- p +
+      ggplot2::scale_x_continuous(labels = scales::label_number(scale_cut = scales::cut_short_scale())) +
+      ggplot2::labs(title = "Read Survival Post-Filtering", x = "Number of Reads", y = NULL, color = "Stage") +
+      theme_bpp()
+
+    return(p)
   }
-
-  return(p)
-}
 
 #' Plot QC Boxplots
 #'

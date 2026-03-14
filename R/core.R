@@ -147,43 +147,37 @@ plot_assembly_eval <- function(dados, aes_vars = NULL) {
 #' @param dados Dataframe from `read_bacass_summary()`.
 #' @param aes_vars Character vector. Only the first variable is used (for faceting), as colors are fixed.
 #' @export
-plot_filtering <- function(dados, aes_vars = NULL, var_start = "reads_brutas", var_end = "reads_usadas") {
+plot_filtering <- function(dados, aes_vars = NULL) {
 
-  # Base do gráfico usando as variáveis dinâmicas
   p <- ggplot2::ggplot(dados) +
-    # A barra do halter conectando as duas variáveis
     ggplot2::geom_segment(
-      ggplot2::aes(
-        x = .data[[var_start]],
-        xend = .data[[var_end]],
-        y = barcode,
-        yend = barcode
-      ),
-      color = "gray70", linewidth = 1.5
+      ggplot2::aes(x = reads_brutas, xend = reads_usadas, y = barcode, yend = barcode),
+      color = "#aeb6bf", linewidth = 1.5
     ) +
-    # O peso inicial
     ggplot2::geom_point(
-      ggplot2::aes(x = .data[[var_start]], y = barcode, color = "Início"),
+      ggplot2::aes(x = reads_brutas, y = barcode, color = "Raw Reads"),
       size = 4
     ) +
-    # O peso final
     ggplot2::geom_point(
-      ggplot2::aes(x = .data[[var_end]], y = barcode, color = "Fim"),
+      ggplot2::aes(x = reads_usadas, y = barcode, color = "Used Reads"),
       size = 4
     ) +
     ggplot2::scale_color_manual(
-      name = "Estágio",
-      values = c("Início" = "#f8766d", "Fim" = "#00bfc4") # Cores salmão e azul piscina
+      name = "Read Status",
+      values = c("Raw Reads" = "#e74c3c", "Used Reads" = "#3498db") # Vermelho e Azul padrão
     ) +
     ggplot2::labs(
-      title = "Dumbbell Plot de Transição",
-      subtitle = paste("Comparando", var_start, "vs", var_end),
-      x = "Valor",
+      title = "Read Filtering Impact",
+      subtitle = "Comparison of total reads before and after QC filtering",
+      x = "Number of Reads",
       y = "Barcode"
     ) +
-    ggplot2::theme_minimal()
+    ggplot2::theme_minimal() +
+    ggplot2::theme(
+      plot.title = ggplot2::element_text(face = "bold", size = 14),
+      legend.position = "bottom"
+    )
 
-  # Adiciona os painéis (facets) se o usuário pedir (ex: min_length ou grupo)
   if (!is.null(aes_vars)) {
     p <- p + ggplot2::facet_wrap(ggplot2::syms(aes_vars), scales = "free_y")
   }

@@ -147,23 +147,46 @@ plot_assembly_eval <- function(dados, aes_vars = NULL) {
 #' @param dados Dataframe from `read_bacass_summary()`.
 #' @param aes_vars Character vector. Only the first variable is used (for faceting), as colors are fixed.
 #' @export
-plot_filtering <- function(dados, aes_vars = NULL) {
+plot_filtering <- function(dados, aes_vars = NULL, var_start = "reads_brutas", var_end = "reads_usadas") {
 
+  # Base do gráfico usando as variáveis dinâmicas
   p <- ggplot2::ggplot(dados) +
-    ggplot2::geom_segment(ggplot2::aes(y = barcode, yend = barcode, x = reads_brutas, xend = reads_usadas),
-                          color = "grey70", linewidth = 0.5) +
-    ggplot2::geom_point(ggplot2::aes(y = barcode, x = reads_brutas, color = "Raw"), size = 1.5) +
-    ggplot2::geom_point(ggplot2::aes(y = barcode, x = reads_usadas, color = "Processed"), size = 1.5) +
-    ggplot2::scale_color_manual(values = c("Raw" = "#E64B35FF", "Processed" = "#4DBBD5FF"))
+    # A barra do halter conectando as duas variáveis
+    ggplot2::geom_segment(
+      ggplot2::aes(
+        x = .data[[var_start]],
+        xend = .data[[var_end]],
+        y = barcode,
+        yend = barcode
+      ),
+      color = "gray70", linewidth = 1.5
+    ) +
+    # O peso inicial
+    ggplot2::geom_point(
+      ggplot2::aes(x = .data[[var_start]], y = barcode, color = "Início"),
+      size = 4
+    ) +
+    # O peso final
+    ggplot2::geom_point(
+      ggplot2::aes(x = .data[[var_end]], y = barcode, color = "Fim"),
+      size = 4
+    ) +
+    ggplot2::scale_color_manual(
+      name = "Estágio",
+      values = c("Início" = "#f8766d", "Fim" = "#00bfc4") # Cores salmão e azul piscina
+    ) +
+    ggplot2::labs(
+      title = "Dumbbell Plot de Transição",
+      subtitle = paste("Comparando", var_start, "vs", var_end),
+      x = "Valor",
+      y = "Barcode"
+    ) +
+    ggplot2::theme_minimal()
 
-  if (!is.null(aes_vars) && length(aes_vars) >= 1) {
-    p <- p + ggplot2::facet_wrap(ggplot2::vars(.data[[aes_vars[1]]]), scales = "free_y")
+  # Adiciona os painéis (facets) se o usuário pedir (ex: min_length ou grupo)
+  if (!is.null(aes_vars)) {
+    p <- p + ggplot2::facet_wrap(ggplot2::syms(aes_vars), scales = "free_y")
   }
-
-  p <- p +
-    ggplot2::scale_x_continuous(labels = scales::label_number(scale_cut = scales::cut_short_scale())) +
-    ggplot2::labs(title = "Read Survival Post-Filtering", x = "Number of Reads", y = NULL, color = "Stage") +
-    theme_bpp()
 
   return(p)
 }

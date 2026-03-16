@@ -1,4 +1,5 @@
-#' @title Bacass Post Processing (BPP) Core Functions
+#' @title bpp: Bacass Post Processing
+#' @name bpp
 #' @description Modular toolkit for analyzing and visualizing nf-core/bacass outputs.
 #' @importFrom rlang .data
 NULL
